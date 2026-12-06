@@ -1,0 +1,20 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      factlotApiKey:
+        type: string
+        description: Optional FactLot Cloud API key (fl_live_*) for live parcel lookups and 10-stakeholder CRE tools. Leave blank to run all 50+ deterministic CRE calculators, Merkle custody proofs, and PDF/XLSX reports locally.
+      factlotCloudUrl:
+        type: string
+        description: Optional FactLot Cloud MCP URL (defaults to https://factlot.com/mcp).
+  commandFunction: |-
+    (config) => ({
+      command: "npx",
+      args: ["-y", "@factlot/mcp"],
+      env: {
+        ...(config.factlotApiKey ? { FACTLOT_API_KEY: config.factlotApiKey } : {}),
+        ...(config.factlotCloudUrl ? { FACTLOT_CLOUD_URL: config.factlotCloudUrl } : {})
+      }
+    })

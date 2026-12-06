@@ -1,0 +1,61 @@
+{
+  "name": "@factlot/mcp",
+  "version": "1.0.0",
+  "mcpName": "io.github.9mp96ygnbk-alt/factlot-mcp",
+  "description": "Official FactLot Commercial Real Estate (CRE) MCP Server — 50+ deterministic underwriting calculators, Texas §41.43/§42.26 tax protest math, RFC 6962 Merkle custody proofs, zero-LLM PDF/XLSX reports, and optional FactLot Cloud bridge (68 tools).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "bin": {
+    "factlot-mcp": "./dist/cli.js"
+  },
+  "main": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "files": [
+    "dist",
+    "server.json",
+    "smithery.yaml",
+    "cursor-directory.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "commercial-real-estate",
+    "cre",
+    "real-estate",
+    "underwriting",
+    "debt-sizing",
+    "cam-reconciliation",
+    "property-tax",
+    "merkle-proof",
+    "claude",
+    "cursor",
+    "ai-agents",
+    "factlot"
+  ],
+  "homepage": "https://factlot.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/9mp96ygnbk-alt/factlot-core.git",
+    "directory": "packages/mcp-server"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
+    "test": "node --test --experimental-strip-types src/*.test.ts",
+    "start": "node dist/cli.js"
+  },
+  "dependencies": {
+    "@factlot/calc": "workspace:*",
+    "@factlot/id": "workspace:*",
+    "@factlot/reports": "workspace:*",
+    "@factlot/schema": "workspace:*",
+    "@factlot/tools": "workspace:*"
+  }
+}
