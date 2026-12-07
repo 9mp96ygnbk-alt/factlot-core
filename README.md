@@ -29,6 +29,17 @@ npx -y @factlot/mcp
 npx -y @factlot/mcp --http --port 3333
 ```
 
+## Multi-Vendor AI Connectors & Provider Schemas
+
+Ready-to-use connectors, guides, and pre-generated tool schemas for every major AI company are bundled in [`connectors/`](./connectors/README.md) and [`spec/schemas/`](./spec/schemas/):
+
+- **Anthropic (Claude):** Remote MCP (`https://api.factlot.com/mcp/signin` OAuth 2.1), Claude Desktop `.mcpb`, Claude Code CLI, and Claude API (`spec/schemas/providers/anthropic.json`)
+- **OpenAI (ChatGPT & API):** ChatGPT Apps Developer Mode & Deep Research (`search`/`fetch` + `outputSchema`), Custom GPT Actions (`spec/schemas/openapi-3.0.json`, <=30 ops), Responses API Remote MCP, and Chat Completions (`spec/schemas/providers/openai-chat.json`, `openai-responses.json`)
+- **Google (Gemini, Vertex AI & A2A):** Gemini API (`spec/schemas/providers/gemini.json`), Gemini CLI MCP, Vertex AI Agent Engine / ADK, and Google A2A discovery (`/.well-known/agent.json`)
+- **Microsoft (Copilot Studio, VS Code & M365):** Copilot Studio Streamable HTTP MCP (zero numeric `exclusiveMinimum`, zero `$ref`), Power Platform Swagger custom connector (`connectors/microsoft/copilot-studio-connector.swagger.yaml`), and VS Code agent mode
+- **Amazon (Bedrock):** Bedrock Converse (`spec/schemas/providers/bedrock-converse.json`), Bedrock Agents OpenAPI 3.0.0 no-`enum` profile (`spec/schemas/openapi-3.0-bedrock.json`), and unit-tested Python Lambda executor (`connectors/amazon/bedrock-agent-lambda/`)
+- **xAI (Grok), Mistral, Meta Llama, DeepSeek, Groq, Cursor, Windsurf, Cline, Zed & Agent Frameworks:** LangGraph / LangChain, OpenAI Agents SDK, CrewAI, Vercel AI SDK, and MCP Python/TypeScript SDKs (`connectors/frameworks/README.md`)
+
 ## Related Repositories
 
 - **Layer 2 (`factlot-os`, FSL 1.1-Apache-2.0):** Full 10-stakeholder Broker Deal OS, Owner Executive Hub, Brokerage Website CMS, and PostgreSQL 17 RLS engine — https://github.com/9mp96ygnbk-alt/factlot-os
