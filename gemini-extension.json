@@ -1,0 +1,13 @@
+{
+  "$schema": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/packages/cli/schemas/gemini-extension.json",
+  "name": "factlot",
+  "version": "1.0.0",
+  "description": "Commercial real estate (CRE) fact layer, deterministic underwriting calculators (NER, CAM, debt sizing, WALT, IRR, DCF, TX §41.43/§42.26 tax protest), canonical fl:* parcel IDs, and cited public property records over MCP.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "factlot": {
+      "description": "FactLot hosted Commercial Real Estate MCP server (67 deterministic CRE calculators, document verifiers, canonical IDs, and cited county appraisal records — free keyless tier or Bearer API key).",
+      "httpUrl": "https://api.factlot.com/mcp"
+    }
+  }
+}
