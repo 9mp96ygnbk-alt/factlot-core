@@ -151,9 +151,14 @@ function toBedrockSchema(schema: unknown): Json {
     const out: Json = { ...n };
     const values = (n.enum as unknown[]).map((v) => (typeof v === "string" ? v : JSON.stringify(v))).join(", ");
     const note = `One of: ${values}.`;
-    const d = typeof out.description === "string" ? out.description : "";
-    const merged = d.includes(note) ? d : [d, note].filter(Boolean).join(" ");
-    out.description = merged.length > 700 ? `${merged.slice(0, 697)}...` : merged;
+    const rawDesc = typeof out.description === "string" ? out.description : "";
+    if (!rawDesc.includes(note)) {
+      const budget = Math.max(0, 700 - note.length - (rawDesc ? 1 : 0));
+      const trimmedBase = rawDesc.length > budget ? shorten(rawDesc, budget) : rawDesc;
+      out.description = [trimmedBase, note].filter(Boolean).join(" ");
+    } else if (rawDesc.length > 700) {
+      out.description = shorten(rawDesc, 700);
+    }
     delete out.enum;
     return out;
   }) as Json;
@@ -340,7 +345,7 @@ export async function executeMcpTool(
       .toLowerCase()
       .split(/[^a-z0-9]+/)
       .filter((w) => w.length > 1);
-    const all = listLocalTools().filter((t) => t.name !== "search" && t.name !== "fetch");
+    const all = (await listAllMcpTools(cfg)).filter((t) => t.name !== "search" && t.name !== "fetch");
     const scored = all
       .map((t) => {
         const hay = `${t.name} ${t.title} ${t.description}`.toLowerCase();
@@ -368,7 +373,7 @@ export async function executeMcpTool(
   if (name === "fetch") {
     const rawId = String(args.id ?? "").trim();
     const clean = rawId.replace(/^tool:/, "");
-    const found = listLocalTools().find((t) => t.name === clean);
+    const found = (await listAllMcpTools(cfg)).find((t) => t.name === clean);
     if (!found) {
       throw new StructuredToolError({
         error: "NotFound",
@@ -446,6 +451,17 @@ export async function executeMcpTool(
       throw new StructuredToolError({ error: "CloudError", message: j.error?.message || `FactLot Cloud HTTP ${r.status}` });
     }
     const text = j.result?.content?.[0]?.text;
+    if (j.result?.isError) {
+      if (text) {
+        try {
+          const parsedErr = JSON.parse(text) as { error?: string; message?: string; issues?: Array<{ path: string; message: string }> };
+          if (parsedErr && typeof parsedErr === "object") throw new StructuredToolError(parsedErr);
+        } catch (err) {
+          if (err instanceof StructuredToolError) throw err;
+        }
+      }
+      throw new StructuredToolError({ error: "CloudToolError", message: text || "Remote FactLot Cloud tool returned an error" });
+    }
     if (text) {
       try {
         return JSON.parse(text);
@@ -467,10 +483,10 @@ export async function handleMcpJsonRpc(
   req: { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> },
   cfg: FactLotMcpConfig = {},
 ): Promise<Record<string, unknown> | null> {
-  if (!req || req.jsonrpc !== "2.0" || !req.method) {
+  if (!req || typeof req !== "object" || req.jsonrpc !== "2.0" || typeof req.method !== "string" || !req.method) {
     return {
       jsonrpc: "2.0",
-      id: req?.id ?? null,
+      id: req && typeof req === "object" ? (req.id ?? null) : null,
       error: { code: -32600, message: "Invalid JSON-RPC 2.0 request" },
     };
   }
@@ -510,12 +526,13 @@ export async function handleMcpJsonRpc(
     const toolArgs = (req.params?.arguments ?? {}) as Record<string, unknown>;
     try {
       const output = await executeMcpTool(toolName, toolArgs, cfg);
+      const isObj = output !== null && typeof output === "object" && !Array.isArray(output);
       return {
         jsonrpc: "2.0",
         id,
         result: {
           content: [{ type: "text", text: JSON.stringify(output) }],
-          structuredContent: output,
+          ...(isObj ? { structuredContent: output } : {}),
           isError: false,
         },
       };
@@ -546,15 +563,71 @@ export async function handleMcpJsonRpc(
   };
 }
 
-function buildLocalOpenApi(version: "3.0.0" | "3.1.0", profile?: "bedrock", operations?: string): Json {
+const CURATED_GPT_ACTIONS = new Set([
+  "calc_rent_schedule",
+  "calc_net_effective_rent",
+  "calc_compare_proposals",
+  "calc_percentage_rent",
+  "calc_cam_reconciliation",
+  "calc_debt_sizing",
+  "calc_lease_remeasurement_asc842",
+  "calc_walt",
+  "calc_npv",
+  "calc_irr",
+  "calc_renew_vs_relocate",
+  "calc_hotel_metrics",
+  "calc_dcf_pro_forma",
+  "calc_direct_cap",
+  "calc_amortization_schedule",
+  "calc_equity_waterfall",
+  "calc_exchange_1031",
+  "calc_multifamily_rent_roll",
+  "calc_cam_reconciliation_batch",
+  "rules_tx_property_tax_protest_deadline",
+  "calc_tx_unequal_appraisal",
+  "id_parcel",
+  "id_space",
+  "id_document",
+  "doc_verify_facts",
+  "doc_abstract_lease",
+  "doc_predicates",
+  "fact_package_create",
+  "fact_package_verify",
+  "report_create",
+]);
+
+const CURATED_BEDROCK_AGENTS = new Set([
+  "calc_rent_schedule",
+  "calc_net_effective_rent",
+  "calc_compare_proposals",
+  "calc_cam_reconciliation",
+  "calc_debt_sizing",
+  "calc_dcf_pro_forma",
+  "calc_irr",
+  "calc_direct_cap",
+  "calc_walt",
+  "rules_tx_property_tax_protest_deadline",
+  "id_parcel",
+]);
+
+function buildLocalOpenApi(
+  version: "3.0.0" | "3.1.0",
+  serverUrl: string,
+  profile?: "bedrock",
+  operations?: string,
+): Json {
   const all = listLocalTools().filter((t) => t.name !== "search" && t.name !== "fetch");
   const isBedrock = version === "3.0.0" && profile === "bedrock";
-  const limit =
-    operations === "all" ? all.length : isBedrock ? 11 : version === "3.0.0" ? 30 : all.length;
+  const selected =
+    operations === "all" || version === "3.1.0"
+      ? all
+      : isBedrock
+        ? all.filter((t) => CURATED_BEDROCK_AGENTS.has(t.name)).slice(0, 11)
+        : all.filter((t) => CURATED_GPT_ACTIONS.has(t.name)).slice(0, 30);
   const convert =
     version === "3.0.0" ? (isBedrock ? toBedrockSchema : toOpenApi30Schema) : (s: unknown) => s as Json;
   const paths: Json = {};
-  for (const t of all.slice(0, limit)) {
+  for (const t of selected) {
     paths[`/tools/${t.name}`] = {
       post: {
         operationId: t.name,
@@ -565,16 +638,43 @@ function buildLocalOpenApi(version: "3.0.0" | "3.1.0", profile?: "bedrock", oper
           required: true,
           content: { "application/json": { schema: convert(t.inputSchema) } },
         },
-        responses: { "200": { description: "Tool result" } },
+        responses: {
+          "200": {
+            description: "Tool result",
+            content: { "application/json": { schema: { type: "object", additionalProperties: true } } },
+          },
+          "400": {
+            description: "Invalid input",
+            content: {
+              "application/json": {
+                schema: { type: "object", properties: { error: { type: "string" }, message: { type: "string" } } },
+              },
+            },
+          },
+        },
       },
     };
   }
   return {
     openapi: version,
     info: { title: "@factlot/mcp", version: "1.0.0" },
-    servers: [{ url: "http://localhost:3333" }],
+    servers: [{ url: serverUrl }],
     paths,
   };
+}
+
+const MAX_BODY_BYTES = 2 * 1024 * 1024;
+
+async function readBodyLimited(req: http.IncomingMessage): Promise<string | null> {
+  const chunks: Buffer[] = [];
+  let total = 0;
+  for await (const chunk of req) {
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    total += buf.byteLength;
+    if (total > MAX_BODY_BYTES) return null;
+    chunks.push(buf);
+  }
+  return Buffer.concat(chunks).toString("utf8");
 }
 
 /** Start Streamable HTTP MCP Server (`--http --port 3333`). */
@@ -586,7 +686,7 @@ export function startHttpMcpServer(port = 3333, cfg: FactLotMcpConfig = {}): htt
       "Content-Type, Authorization, Accept, Mcp-Session-Id, MCP-Protocol-Version, Mcp-Method, Mcp-Name, Last-Event-Id, X-FactLot-Api-Key",
     );
     res.setHeader("Access-Control-Expose-Headers", "WWW-Authenticate, Mcp-Session-Id, MCP-Protocol-Version");
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
 
     if (req.method === "OPTIONS") {
       res.writeHead(204);
@@ -594,7 +694,9 @@ export function startHttpMcpServer(port = 3333, cfg: FactLotMcpConfig = {}): htt
       return;
     }
 
-    const url = new URL(req.url ?? "/", `http://localhost:${port}`);
+    const fwdProto = typeof req.headers["x-forwarded-proto"] === "string" ? req.headers["x-forwarded-proto"].split(",")[0]?.trim() : undefined;
+    const hostHeader = typeof req.headers.host === "string" ? req.headers.host : `localhost:${port}`;
+    const url = new URL(req.url ?? "/", `${fwdProto || "http"}://${hostHeader}`);
     const pathname = url.pathname;
 
     if (req.method === "GET" && (pathname === "/health" || pathname === "/")) {
@@ -627,7 +729,7 @@ export function startHttpMcpServer(port = 3333, cfg: FactLotMcpConfig = {}): htt
 
     if (req.method === "GET" && pathname === "/openapi.json") {
       res.writeHead(200, { "content-type": "application/json" });
-      res.end(JSON.stringify(buildLocalOpenApi("3.1.0")));
+      res.end(JSON.stringify(buildLocalOpenApi("3.1.0", url.origin)));
       return;
     }
 
@@ -635,7 +737,43 @@ export function startHttpMcpServer(port = 3333, cfg: FactLotMcpConfig = {}): htt
       const profile = url.searchParams.get("profile") === "bedrock" ? "bedrock" : undefined;
       const operations = url.searchParams.get("operations") ?? undefined;
       res.writeHead(200, { "content-type": "application/json" });
-      res.end(JSON.stringify(buildLocalOpenApi("3.0.0", profile, operations)));
+      res.end(JSON.stringify(buildLocalOpenApi("3.0.0", url.origin, profile, operations)));
+      return;
+    }
+
+    if (req.method === "POST" && pathname.startsWith("/tools/")) {
+      const toolName = decodeURIComponent(pathname.slice("/tools/".length));
+      const raw = await readBodyLimited(req);
+      if (raw === null) {
+        res.writeHead(413, { "content-type": "application/json" });
+        res.end(JSON.stringify({ ok: false, error: "PayloadTooLarge" }));
+        return;
+      }
+      let args: Record<string, unknown> = {};
+      if (raw.trim()) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) args = parsed as Record<string, unknown>;
+        } catch {
+          res.writeHead(400, { "content-type": "application/json" });
+          res.end(JSON.stringify({ ok: false, error: "InvalidJSON", message: "Request body must be valid JSON" }));
+          return;
+        }
+      }
+      const headerKey =
+        typeof req.headers["x-factlot-api-key"] === "string" ? req.headers["x-factlot-api-key"] : undefined;
+      try {
+        const result = await executeMcpTool(toolName, args, { ...cfg, apiKey: headerKey || cfg.apiKey });
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ ok: true, tool: toolName, result }));
+      } catch (err) {
+        const payload =
+          err instanceof StructuredToolError
+            ? err.payload
+            : { error: "ToolError", message: err instanceof Error ? err.message : String(err) };
+        res.writeHead(400, { "content-type": "application/json" });
+        res.end(JSON.stringify({ ok: false, tool: toolName, ...payload }));
+      }
       return;
     }
 
@@ -692,7 +830,7 @@ export function startHttpMcpServer(port = 3333, cfg: FactLotMcpConfig = {}): htt
       }
     }
 
-    if (req.method === "GET" && pathname === "/mcp") {
+    if ((req.method === "GET" || req.method === "DELETE") && pathname === "/mcp") {
       res.writeHead(405, { "content-type": "application/json", allow: "POST, OPTIONS" });
       res.end(
         JSON.stringify({
@@ -705,44 +843,71 @@ export function startHttpMcpServer(port = 3333, cfg: FactLotMcpConfig = {}): htt
     }
 
     if (req.method === "POST" && (pathname === "/mcp" || pathname === "/")) {
-      const chunks: Buffer[] = [];
-      for await (const chunk of req) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-      const raw = Buffer.concat(chunks).toString("utf8");
+      const raw = await readBodyLimited(req);
+      if (raw === null) {
+        res.writeHead(413, { "content-type": "application/json" });
+        res.end(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "Payload Too Large" } }));
+        return;
+      }
+      let parsed: unknown;
       try {
-        const parsed = JSON.parse(raw) as {
-          jsonrpc?: string;
-          id?: string | number | null;
-          method?: string;
-          params?: Record<string, unknown>;
-        };
-        if (parsed.method === "server/discover" || req.headers["mcp-protocol-version"] === "2026-07-28") {
-          res.writeHead(400, { "content-type": "application/json" });
-          res.end(
-            JSON.stringify({
-              jsonrpc: "2.0",
-              id: parsed.id ?? null,
-              error: {
-                code: -32000,
-                message:
-                  "Bad Request: Unsupported protocol version: 2026-07-28 (supported versions: 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05)",
-              },
-            }),
-          );
-          return;
-        }
+        parsed = JSON.parse(raw);
+      } catch {
+        res.writeHead(400, { "content-type": "application/json" });
+        res.end(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }));
+        return;
+      }
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        res.writeHead(400, { "content-type": "application/json" });
+        res.end(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid JSON-RPC 2.0 request" } }));
+        return;
+      }
+      const rpcReq = parsed as {
+        jsonrpc?: string;
+        id?: string | number | null;
+        method?: string;
+        params?: Record<string, unknown>;
+      };
+      if (rpcReq.method === "server/discover" || req.headers["mcp-protocol-version"] === "2026-07-28") {
+        res.writeHead(400, { "content-type": "application/json" });
+        res.end(
+          JSON.stringify({
+            jsonrpc: "2.0",
+            id: rpcReq.id ?? null,
+            error: {
+              code: -32000,
+              message:
+                "Bad Request: Unsupported protocol version: 2026-07-28 (supported versions: 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05)",
+            },
+          }),
+        );
+        return;
+      }
+      try {
         const headerKey =
           typeof req.headers["x-factlot-api-key"] === "string" ? req.headers["x-factlot-api-key"] : undefined;
-        const reply = await handleMcpJsonRpc(parsed, { ...cfg, apiKey: headerKey || cfg.apiKey });
+        const reply = await handleMcpJsonRpc(rpcReq, { ...cfg, apiKey: headerKey || cfg.apiKey });
         if (!reply) {
           res.writeHead(202);
           res.end();
           return;
         }
-        res.writeHead(200, { "content-type": "application/json" });
+        const headers: Record<string, string> = { "content-type": "application/json" };
+        if (rpcReq.method === "initialize") {
+          const proto = (reply.result as { protocolVersion?: string } | undefined)?.protocolVersion;
+          if (proto) headers["MCP-Protocol-Version"] = proto;
+        }
+        res.writeHead(200, headers);
         res.end(JSON.stringify(reply));
-      } catch {
-        res.writeHead(400, { "content-type": "application/json" });
-        res.end(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }));
+      } catch (err) {
+        res.writeHead(500, { "content-type": "application/json" });
+        res.end(
+          JSON.stringify({
+            jsonrpc: "2.0",
+            id: rpcReq.id ?? null,
+            error: { code: -32603, message: err instanceof Error ? err.message : "Internal error" },
+          }),
+        );
       }
       return;
     }
