@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "factlot": {
+      "url": "https://api.factlot.com/mcp"
+    }
+  }
+}

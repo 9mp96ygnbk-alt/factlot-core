@@ -1,0 +1,26 @@
+{
+  "name": "factlot",
+  "displayName": "FactLot Commercial Real Estate",
+  "version": "1.0.0",
+  "description": "Deterministic commercial real estate (CRE) underwriting calculators, lease & document verification, canonical fl:* parcel IDs, and cited county appraisal records (1,099,275+ commercial parcels) over MCP.",
+  "author": {
+    "name": "FactLot",
+    "email": "contact@factlot.com",
+    "url": "https://factlot.com"
+  },
+  "homepage": "https://factlot.com",
+  "repository": "https://github.com/9mp96ygnbk-alt/factlot-core",
+  "license": "Apache-2.0",
+  "logo": "https://factlot.com/icon-512.png",
+  "keywords": [
+    "commercial-real-estate",
+    "cre",
+    "finance",
+    "underwriting",
+    "lease",
+    "cam",
+    "real-estate",
+    "mcp"
+  ],
+  "mcpServers": "./.mcp.json"
+}
