@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.9mp96ygnbk-alt/factlot-mcp",
-  "description": "Open-source Commercial Real Estate (CRE) MCP Server: 50+ deterministic underwriting calculators, Texas §41.43/§42.26 tax protest equity math, RFC 6962 Merkle custody proofs, zero-LLM PDF/XLSX reports, and optional FactLot Cloud bridge (68 tools).",
+  "name": "com.factlot/factlot",
+  "description": "Open-source Commercial Real Estate (CRE) MCP Server: 26 deterministic CRE calculators with audit trails, Texas §41.43/§42.26 tax protest equity math, RFC 6962 Merkle custody proofs, zero-LLM PDF/XLSX reports, and optional FactLot Cloud bridge (63+ tools).",
   "repository": {
-    "url": "https://github.com/9mp96ygnbk-alt/factlot-core",
+    "url": "https://github.com/factlot/factlot-core",
     "source": "github"
   },
   "version": "1.0.0",
@@ -18,13 +18,13 @@
       "environmentVariables": [
         {
           "name": "FACTLOT_API_KEY",
-          "description": "Optional FactLot Cloud API key (fl_live_*) to unlock hosted 2.08M parcel records and 10-stakeholder CRM/Owner/Custody tools. Local calculators, Merkle proofs, and PDF/XLSX reports work offline with zero API key.",
+          "description": "Optional FactLot Cloud API key (fl_live_*) for higher limits on the hosted 1,099,275-parcel commercial registry (87 counties) and 10-stakeholder CRM/Owner/Custody tools. Local calculators, Merkle proofs, and PDF/XLSX reports work offline with zero API key.",
           "isRequired": false,
           "isSecret": true
         },
         {
           "name": "FACTLOT_CLOUD_URL",
-          "description": "Optional hosted FactLot MCP endpoint URL (defaults to https://factlot.com/mcp when FACTLOT_API_KEY is provided).",
+          "description": "Optional hosted FactLot MCP endpoint URL (defaults to https://api.factlot.com/mcp when FACTLOT_API_KEY is provided).",
           "isRequired": false,
           "isSecret": false
         }

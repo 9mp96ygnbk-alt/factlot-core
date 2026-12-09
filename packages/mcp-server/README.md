@@ -7,7 +7,7 @@ Deterministic Commercial Real Estate tools for **Claude Desktop, Cursor, Windsur
 - **Zero LLM Math Hallucinations:** Every underwriting model (LTV/DSCR debt sizing, Net Effective Rent, 95% gross-up CAM reconciliation, WALT, direct cap, Texas Tax Code §41.43/§42.26 unequal appraisal equity, 0058 commission splits) runs deterministically in integer cents and audited formulas.
 - **RFC 6962 Cryptographic Custody Packages:** Mint and independently verify Merkle-rooted rent rolls, estoppels, and closing packages.
 - **Zero-LLM Client Reports:** Generate audit-grade `.pdf`, `.xlsx`, and `.ics` deliverables with SHA-256 verification receipts via `report_create`.
-- **Optional FactLot Cloud Bridge (68 Live Tools):** Add `FACTLOT_API_KEY` (free developer tier available at [factlot.com](https://factlot.com)) to unlock 2.08M+ public parcel records, same-county comps, and 10-stakeholder CRM/Owner/Custody workflows.
+- **Optional FactLot Cloud Bridge (63+ Live Tools):** Connect to `https://api.factlot.com/mcp` (free tier needs no API key; Pro & Team keys at [factlot.com/pricing](https://factlot.com/pricing/)) to query 1,099,275 cited commercial parcels across 87 US counties (including 87,717 Harris County HCAD parcels), or connect `https://record.factlot.com/mcp` for 10-stakeholder OS workflows.
 
 ## 60-Second Install
 

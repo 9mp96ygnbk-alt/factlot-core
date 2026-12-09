@@ -1,8 +1,8 @@
 {
   "name": "@factlot/mcp",
   "version": "1.0.0",
-  "mcpName": "io.github.9mp96ygnbk-alt/factlot-mcp",
-  "description": "Official FactLot Commercial Real Estate (CRE) MCP Server — 50+ deterministic underwriting calculators, Texas §41.43/§42.26 tax protest math, RFC 6962 Merkle custody proofs, zero-LLM PDF/XLSX reports, and optional FactLot Cloud bridge (68 tools).",
+  "mcpName": "com.factlot/factlot",
+  "description": "Official FactLot Commercial Real Estate (CRE) MCP Server — 26 deterministic CRE calculators with audit trails, Texas §41.43/§42.26 tax protest math, RFC 6962 Merkle custody proofs, zero-LLM PDF/XLSX reports, and optional FactLot Cloud bridge (63+ tools).",
   "license": "Apache-2.0",
   "type": "module",
   "engines": {
@@ -40,7 +40,7 @@
   "homepage": "https://factlot.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/9mp96ygnbk-alt/factlot-core.git",
+    "url": "git+https://github.com/factlot/factlot-core.git",
     "directory": "packages/mcp-server"
   },
   "publishConfig": {

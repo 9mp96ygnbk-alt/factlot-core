@@ -1,11 +1,11 @@
 {
   "name": "FactLot CRE MCP",
   "slug": "factlot-cre-mcp",
-  "tagline": "Deterministic Commercial Real Estate Underwriting, Tax Protest Equity, RFC 6962 Custody & 68-Tool CRE OS MCP Server",
+  "tagline": "Deterministic Commercial Real Estate Underwriting (26 Calculators), Tax Protest Equity, RFC 6962 Custody & 63+ Tool CRE MCP Server",
   "category": "Finance & Real Estate",
   "license": "Apache-2.0",
   "homepage": "https://factlot.com",
-  "repository": "https://github.com/9mp96ygnbk-alt/factlot-core",
+  "repository": "https://github.com/factlot/factlot-core",
   "npm_package": "@factlot/mcp",
   "install_config": {
     "mcpServers": {

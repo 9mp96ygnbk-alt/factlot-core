@@ -18,7 +18,7 @@ Or add `NPM_TOKEN` to GitHub Repository Secrets (`Settings → Secrets → Actio
 
 ## 2. Publish to Official Anthropic MCP Registry (`registry.modelcontextprotocol.io`)
 
-`packages/mcp-server/server.json` and `"mcpName": "io.github.9mp96ygnbk-alt/factlot-mcp"` are already configured and schema-compliant. Once `@factlot/mcp` is live on npm:
+`packages/mcp-server/server.json` and `"mcpName": "com.factlot/factlot"` are already configured and schema-compliant. Once `@factlot/mcp` is live on npm:
 
 ```bash
 brew install mcp-publisher
@@ -32,7 +32,7 @@ mcp-publisher publish
 ## 3. List on Smithery (`smithery.ai`)
 
 1. Open https://smithery.ai/new
-2. Connect GitHub repo `9mp96ygnbk-alt/factlot-core` and select base directory `packages/mcp-server` (`smithery.yaml` is auto-detected).
+2. Connect GitHub repo `factlot/factlot-core` and select base directory `packages/mcp-server` (`smithery.yaml` is auto-detected).
 
 ---
 
@@ -49,18 +49,18 @@ cursor://anysphere.cursor-deeplink/mcp/install?name=factlot&config=eyJjb21tYW5kI
 ## 5. Hacker News — Ready-to-Post Show HN
 
 **Title:**
-> Show HN: Open-Source AI-Agent-Native CRE OS & 68-Tool MCP Server
+> Show HN: Open-Core AI-Agent-Native CRE Platform & MCP Server
 
 **URL:**
-> https://github.com/9mp96ygnbk-alt/factlot-core
+> https://github.com/factlot/factlot-core
 
 **Opening Comment (paste immediately after posting):**
-> Hi HN — I built FactLot, an open-core Commercial Real Estate (CRE) operating system and Model Context Protocol (MCP) server designed from day one for AI agents alongside human brokers, owners, property managers, tenants, lenders, and tax consultants.
+> Hi HN — I built FactLot, an open-core Commercial Real Estate (CRE) fact layer, operating system, and Model Context Protocol (MCP) server designed from day one for AI agents alongside human brokers, owners, property managers, tenants, lenders, and tax consultants.
 >
 > Commercial real estate runs on fragmented legacy spreadsheets, PDFs, and closed databases — and standard LLMs hallucinate basic CRE underwriting math (LTV/DSCR binding constraints, 95% occupancy CAM gross-ups, Texas Tax Code §41.43/§42.26 unequal appraisal equity).
 >
-> So we split FactLot into two public repos:
-> - **factlot-core (Apache 2.0):** Canonical `fl:*` CRE identifiers, 50+ deterministic underwriting & tax calculators, RFC 6962 Merkle-rooted custody proofs, zero-LLM PDF/XLSX report generation, and `@factlot/mcp` (`npx -y @factlot/mcp`). Runs completely offline with zero API key.
-> - **factlot-os (FSL 1.1):** Multi-tenant PostgreSQL 17 RLS Broker Deal OS, Owner Executive Hub, 10-stakeholder interconnected workflows, and AI-native brokerage public sites (`llms.txt`, `facts.json`, Schema.org JSON-LD, Google A2A `agent.json`).
+> So we structured FactLot into clean open-core layers under `github.com/factlot`:
+> - **factlot & factlot-core (Apache 2.0 / MIT):** Canonical `fl:*` CRE identifiers, 26 deterministic underwriting & tax calculators with audit trails, RFC 6962 Merkle-rooted custody proofs, local document verification, and `@factlot/mcp` (`npx -y @factlot/mcp`). Runs completely offline with zero API key.
+> - **factlot-os (FSL 1.1-Apache-2.0):** Source-available multi-tenant PostgreSQL 17 RLS Broker Deal OS, Owner Executive Hub, 10-stakeholder interconnected workflows, and AI-native brokerage public sites (`llms.txt`, `facts.json`, Schema.org JSON-LD, Google A2A `agent.json`).
 >
-> You can try the deterministic MCP server locally in 30 seconds (`npx -y @factlot/mcp`) or test the live Houston CRE demo & 68-tool hosted MCP server at https://factlot.com. Would love technical feedback on the RFC 6962 custody model, PostgreSQL 17 FORCE RLS design, and deterministic tool schemas!
+> You can try the deterministic MCP server locally in 30 seconds (`npx -y @factlot/mcp`) or test the free hosted API (`https://api.factlot.com/mcp`, 1,099,275 cited commercial parcels across 87 US counties) and live Houston CRE OS at https://factlot.com. Would love technical feedback on the RFC 6962 custody model, PostgreSQL 17 FORCE RLS design, and deterministic tool schemas!

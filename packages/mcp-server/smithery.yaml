@@ -5,10 +5,10 @@ startCommand:
     properties:
       factlotApiKey:
         type: string
-        description: Optional FactLot Cloud API key (fl_live_*) for live parcel lookups and 10-stakeholder CRE tools. Leave blank to run all 50+ deterministic CRE calculators, Merkle custody proofs, and PDF/XLSX reports locally.
+        description: Optional FactLot Cloud API key (fl_live_*) for higher limits on live parcel lookups and 10-stakeholder CRE tools. Leave blank to run all 26 deterministic CRE calculators, Merkle custody proofs, and local tools offline.
       factlotCloudUrl:
         type: string
-        description: Optional FactLot Cloud MCP URL (defaults to https://factlot.com/mcp).
+        description: Optional FactLot Cloud MCP URL (defaults to https://api.factlot.com/mcp).
   commandFunction: |-
     (config) => ({
       command: "npx",
